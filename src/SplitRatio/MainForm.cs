@@ -20,6 +20,8 @@ sealed class MainForm : Form
     public MainForm()
     {
         Text = "Split-screen ratio";
+        Icon = AppIcon.Get();
+        ShowIcon = true;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
         ClientSize = new Size(420, 300);
@@ -57,7 +59,7 @@ sealed class MainForm : Form
 
         _tray = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = (Icon)AppIcon.Get().Clone(),
             Text = "Split-screen ratio",
             Visible = true,
         };

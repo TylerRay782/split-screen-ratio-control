@@ -23,7 +23,7 @@
 
 ## 下载
 
-当前发布是 [v0.1.0](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.0)。
+当前发布是 [v0.1.1](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.1)。
 
 运行 `SplitRatio-Setup.exe`。它把程序复制到你的用户目录，在开始菜单加入 **Split-screen ratio**，并打开设置窗口。
 

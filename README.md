@@ -23,7 +23,7 @@ The default modifier is `Ctrl+Alt`. The top row runs from `1` through `0`, then 
 
 ## Download
 
-The current release is [v0.1.0](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.0).
+The current release is [v0.1.1](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.1).
 
 Run `SplitRatio-Setup.exe`. It copies the program into your user folder, adds **Split-screen ratio** to the Start menu, and opens the settings window.
 

@@ -1,3 +1,6 @@
 bin/
 obj/
 *.jsonl
+artifacts/
+scratch/
+decisions.tsv

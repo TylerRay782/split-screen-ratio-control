@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using SnapProbe;
 
 namespace SplitRatio;
 
@@ -11,7 +12,6 @@ static class Program
         Desktop.EnableDpi();
         if (args.Length == 2 && args[0] == "--apply-digit")
             return ApplyDigit(args[1]);
-
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new MainForm());
@@ -26,15 +26,14 @@ static class Program
         Console.SetOut(new StreamWriter(output) { AutoFlush = true });
         Console.SetError(new StreamWriter(error) { AutoFlush = true });
 
-        if (!int.TryParse(text, out var key) || key is < 0 or > 9)
+        if (!TryIndex(text, out var index))
         {
-            Console.Error.WriteLine("用法：分屏比例 --apply-digit <0-9>。1 在最左，0 在最右。");
+            Console.Error.WriteLine("用法：Split-screen ratio --apply-digit <1-9|0|->。1 在最左，6 在正中，横线在最右。");
             return 1;
         }
 
         try
         {
-            var index = key == 0 ? 9 : key - 1;
             var outcome = Arrange.ApplyDigit(index, SettingsFile.Load());
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"ratio {outcome.Ratio:0.0#####}"));
             return 0;
@@ -44,6 +43,24 @@ static class Program
             Console.Error.WriteLine(ex.Message);
             return 2;
         }
+    }
+
+    static bool TryIndex(string text, out int index)
+    {
+        if (text is "-" or "minus")
+        {
+            index = NumberRow.LastIndex;
+            return true;
+        }
+
+        if (int.TryParse(text, out var key) && key is >= 0 and <= 9)
+        {
+            index = key == 0 ? 9 : key - 1;
+            return true;
+        }
+
+        index = -1;
+        return false;
     }
 
     [DllImport("kernel32.dll")]

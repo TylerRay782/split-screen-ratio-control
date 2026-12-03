@@ -49,7 +49,8 @@ readonly record struct WindowFacts(
     WindowBox GetWindowRect,
     WindowBox? DWMWA_EXTENDED_FRAME_BOUNDS,
     WindowBox RcNormalPosition,
-    int ShowCmd)
+    int ShowCmd,
+    bool Topmost)
 {
     public WindowBox Outer => DWMWA_EXTENDED_FRAME_BOUNDS ?? GetWindowRect;
 }
@@ -76,7 +77,7 @@ static class Pairing
     const int SeamPx = 16;
 
     public static bool IsCandidate(WindowFacts window) =>
-        window.Hwnd != 0 && window.Visible && !window.Minimized;
+        window.Hwnd != 0 && window.Visible && !window.Minimized && !window.Topmost;
 
     public static ProbeSample? TryPair(
         string eventName,
@@ -186,4 +187,88 @@ static class Pairing
     }
 
     static bool Near(int a, int b) => Math.Abs(a - b) <= SeamPx;
+}
+
+readonly record struct DeskWindow(WindowFacts Facts, WindowBox Work);
+
+static class NumberRow
+{
+    public const int LastIndex = 10;
+    public const int CenterIndex = 5;
+    public const int InsetPx = 48;
+
+    public static int Part(int index, int whole)
+    {
+        if (index < 0 || index > LastIndex)
+            throw new ArgumentOutOfRangeException(nameof(index));
+        if (whole <= 1)
+            throw new ArgumentOutOfRangeException(nameof(whole));
+
+        var part = (int)Math.Round(index / (double)LastIndex * whole, MidpointRounding.AwayFromZero);
+        if (index == 0)
+            part = Math.Max(part, Math.Min(InsetPx, whole - 1));
+        if (index == LastIndex)
+            part = Math.Min(part, Math.Max(whole - InsetPx, 1));
+        return Math.Clamp(part, 1, whole - 1);
+    }
+
+    public static string Label(int index) => index switch
+    {
+        9 => "0",
+        LastIndex => "-",
+        _ => (index + 1).ToString(),
+    };
+}
+
+
+static class SnapChoice
+{
+    public readonly record struct Choice(Axis Axis, long Start, long End, WindowBox Work);
+
+    public static Choice? Choose(IReadOnlyList<DeskWindow> windows, long foreground, WindowBox cursorWork)
+    {
+        Choice? onCursor = null;
+        foreach (var a in windows)
+        {
+            if (!Pairing.IsCandidate(a.Facts))
+                continue;
+            foreach (var b in windows)
+            {
+                if (!Pairing.IsCandidate(b.Facts) || a.Facts.Hwnd >= b.Facts.Hwnd)
+                    continue;
+                if (Pairing.TryPair("find", DateTimeOffset.Now, a.Facts, b.Facts, a.Work) is not { } sample)
+                    continue;
+
+                var choice = new Choice(sample.Axis, sample.StartHwnd, sample.EndHwnd, a.Work);
+                if (sample.StartHwnd == foreground || sample.EndHwnd == foreground)
+                    return choice;
+                if (onCursor is null && CentersOn(a.Facts.Outer, b.Facts.Outer, cursorWork))
+                    onCursor = choice;
+            }
+        }
+
+        if (onCursor is not null)
+            return onCursor;
+
+        foreach (var window in windows)
+        {
+            if (!Pairing.IsCandidate(window.Facts) || window.Facts.Hwnd != foreground)
+                continue;
+            return new Choice(Axis.Horizontal, foreground, 0, window.Work);
+        }
+
+        return null;
+    }
+
+    static bool CentersOn(WindowBox a, WindowBox b, WindowBox work) =>
+        CenterInside(work, a) && CenterInside(work, b);
+
+    static bool CenterInside(WindowBox work, WindowBox box)
+    {
+        if (work.Width <= 0 || box.Width <= 0)
+            return false;
+        var x = box.Left + (box.Width / 2);
+        var y = box.Top + (box.Height / 2);
+        return x >= work.Left && x < work.Right && y >= work.Top && y < work.Bottom;
+    }
 }

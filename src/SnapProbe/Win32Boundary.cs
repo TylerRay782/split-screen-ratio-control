@@ -24,6 +24,8 @@ static class Win32
     const uint SwpShowWindow = 0x0040;
     const uint SwpNoActivate = 0x0010;
     const int SwShowNa = 8;
+    const int GwlExStyle = -20;
+    const int WsExTopmost = 0x00000008;
 
     static Action<string, nint>? _onEvent;
     static WinEventProc? _winEventProc;
@@ -77,7 +79,8 @@ static class Win32
             ToBox(windowRect),
             TryExtendedFrame(hwnd),
             ToBox(placement.rcNormalPosition),
-            placement.showCmd);
+            placement.showCmd,
+            IsTopmost(hwnd));
         return true;
     }
 
@@ -91,6 +94,30 @@ static class Win32
             return true;
         }, 0);
         return handles;
+    }
+
+    public static nint CreateTopmostPopup(WindowBox box)
+    {
+        const uint exTopmost = 0x00000008;
+        var hwnd = CreateWindowExW(
+            ExToolWindow | ExNoActivate | exTopmost,
+            "Static",
+            "SnapProbePin",
+            WsPopup,
+            box.Left,
+            box.Top,
+            box.Width,
+            box.Height,
+            0,
+            0,
+            GetModuleHandleW(null),
+            0);
+        if (hwnd == 0)
+            throw new InvalidOperationException(Win32Message("CreateWindowEx"));
+        if (!SetWindowPos(hwnd, new nint(-1), box.Left, box.Top, box.Width, box.Height, SwpShowWindow | SwpNoActivate))
+            throw new InvalidOperationException(Win32Message("SetWindowPos"));
+        ShowWindow(hwnd, SwShowNa);
+        return hwnd;
     }
 
     public static (nint Left, nint Right) CreatePair()
@@ -259,6 +286,8 @@ static class Win32
     static bool IsCloaked(nint hwnd) =>
         DwmGetWindowAttributeInt(hwnd, DwmwaCloaked, out var cloaked, sizeof(int)) == 0 && cloaked != 0;
 
+    static bool IsTopmost(nint hwnd) => (GetWindowLongPtr(hwnd, GwlExStyle) & WsExTopmost) != 0;
+
     static bool TryMonitorWork(nint monitor, out WindowBox work)
     {
         var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
@@ -399,6 +428,9 @@ static class Win32
 
     [DllImport("user32.dll")]
     static extern bool IsIconic(nint hwnd);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    static extern nint GetWindowLongPtr(nint hwnd, int index);
 
     [DllImport("user32.dll")]
     static extern bool EnumWindows(EnumWindowsProc callback, nint lParam);

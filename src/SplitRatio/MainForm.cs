@@ -1,3 +1,5 @@
+using SnapProbe;
+
 namespace SplitRatio;
 
 sealed class MainForm : Form
@@ -17,10 +19,10 @@ sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "分屏比例";
+        Text = "Split-screen ratio";
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
-        ClientSize = new Size(420, 280);
+        ClientSize = new Size(420, 300);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.Black;
         ForeColor = Color.White;
@@ -41,11 +43,11 @@ sealed class MainForm : Form
         layout.Controls.Add(mods, 1, 0);
         layout.Controls.Add(new Label { Text = "数字 1", ForeColor = Color.White, AutoSize = true }, 0, 1);
         layout.Controls.Add(_key1, 1, 1);
-        layout.Controls.Add(new Label { Text = "数字 0", ForeColor = Color.White, AutoSize = true }, 0, 2);
+        layout.Controls.Add(new Label { Text = "横线", ForeColor = Color.White, AutoSize = true }, 0, 2);
         layout.Controls.Add(_key0, 1, 2);
         layout.Controls.Add(new Label
         {
-            Text = "顶排 1 在最左，0 在最右。中间按键等分。",
+            Text = "顶排 1 在最左，6 在正中，横线在最右。",
             ForeColor = Color.White,
             AutoSize = true,
         }, 0, 3);
@@ -56,7 +58,7 @@ sealed class MainForm : Form
         _tray = new NotifyIcon
         {
             Icon = SystemIcons.Application,
-            Text = "分屏比例",
+            Text = "Split-screen ratio",
             Visible = true,
         };
         var menu = new ContextMenuStrip();
@@ -145,7 +147,7 @@ sealed class MainForm : Form
         _shift.Checked = settings.Shift;
         _win.Checked = settings.Win;
         _key1.SelectedIndex = settings.Key1 == EdgeMode.Fill ? 1 : 0;
-        _key0.SelectedIndex = settings.Key0 == EdgeMode.Fill ? 1 : 0;
+        _key0.SelectedIndex = settings.KeyHyphen == EdgeMode.Fill ? 1 : 0;
     }
 
     Settings ReadSettings() => new()
@@ -155,7 +157,7 @@ sealed class MainForm : Form
         Shift = _shift.Checked,
         Win = _win.Checked,
         Key1 = _key1.SelectedIndex == 1 ? EdgeMode.Fill : EdgeMode.Keep,
-        Key0 = _key0.SelectedIndex == 1 ? EdgeMode.Fill : EdgeMode.Keep,
+        KeyHyphen = _key0.SelectedIndex == 1 ? EdgeMode.Fill : EdgeMode.Keep,
     };
 
     void Register(Settings settings)
@@ -169,20 +171,20 @@ sealed class MainForm : Form
         }
 
         var failed = new List<string>();
-        for (var index = 0; index < 10; index++)
+        for (var index = 0; index <= NumberRow.LastIndex; index++)
         {
             if (!RegisterHotKey(Handle, index + 1, mask | ModNorepeat, Vk(index)))
                 failed.Add(DigitText(index));
         }
 
         _status.Text = failed.Count == 0
-            ? $"当前热键 {settings.ChordText()}+数字"
+            ? $"当前热键 {settings.ChordText()}+顶排"
             : "这些键没有注册成功：" + string.Join(" ", failed);
     }
 
     void Unregister()
     {
-        for (var id = 1; id <= 10; id++)
+        for (var id = 1; id <= NumberRow.LastIndex + 1; id++)
             UnregisterHotKey(Handle, id);
     }
 
@@ -194,9 +196,14 @@ sealed class MainForm : Form
         return box;
     }
 
-    static int Vk(int index) => index == 9 ? 0x30 : 0x31 + index;
+    static int Vk(int index) => index switch
+    {
+        9 => 0x30,
+        NumberRow.LastIndex => 0xBD,
+        _ => 0x31 + index,
+    };
 
-    static string DigitText(int index) => index == 9 ? "0" : (index + 1).ToString();
+    static string DigitText(int index) => NumberRow.Label(index);
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern bool RegisterHotKey(nint hwnd, int id, int modifiers, int key);

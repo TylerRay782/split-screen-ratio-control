@@ -15,8 +15,10 @@ static class Program
             return Watch();
         if (args.Length == 1 && args[0] == "--self-test")
             return SelfTest();
+        if (args.Length == 1 && args[0] == "--check-choice")
+            return ChoiceCheck.Run();
 
-        Console.Error.WriteLine("用法：SnapProbe [--self-test]");
+        Console.Error.WriteLine("用法：SnapProbe [--self-test|--check-choice]");
         return 1;
     }
 

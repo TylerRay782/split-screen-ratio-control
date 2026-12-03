@@ -4,8 +4,6 @@ namespace SplitRatio;
 
 static class Arrange
 {
-    const int InsetPx = 48;
-
     static int _lastDigit = -1;
     static long _lastTick;
     static bool _filled;
@@ -13,15 +11,15 @@ static class Arrange
 
     public readonly record struct Outcome(double Ratio, string Detail);
 
-    public static Outcome ApplyDigit(int digit, Settings settings)
+    public static Outcome ApplyDigit(int index, Settings settings)
     {
-        if (digit is < 0 or > 9)
-            throw new InvalidOperationException("数字键必须是 0 到 9。1 在最左，0 在最右。");
+        if (index is < 0 or > NumberRow.LastIndex)
+            throw new InvalidOperationException("按键必须是顶排 1 到 0，或 0 右边的横线。1 在最左，6 在正中，横线在最右。");
 
         var now = Environment.TickCount64;
-        var repeat = digit == _lastDigit && now - _lastTick <= settings.DoublePressMs;
+        var repeat = index == _lastDigit && now - _lastTick <= settings.DoublePressMs;
         _lastTick = now;
-        _lastDigit = digit;
+        _lastDigit = index;
 
         var windows = Desktop.TopLevel().Where(Pairing.IsCandidate).ToList();
         var foreground = Desktop.Foreground();
@@ -29,8 +27,8 @@ static class Arrange
         var target = Find(windows, foreground, cursorWork)
             ?? throw new InvalidOperationException("没有找到可以分屏的窗口。");
 
-        var edge = digit == 0 ? settings.Key1 : digit == 9 ? settings.Key0 : EdgeMode.Keep;
-        if (edge == EdgeMode.Fill && (digit == 0 || digit == 9))
+        var edge = index == 0 ? settings.Key1 : index == NumberRow.LastIndex ? settings.KeyHyphen : EdgeMode.Keep;
+        if (edge == EdgeMode.Fill && (index == 0 || index == NumberRow.LastIndex))
         {
             if (repeat && _filled && _savedPart >= 0)
             {
@@ -40,11 +38,11 @@ static class Arrange
 
             _savedPart = CurrentPart(target);
             _filled = true;
-            var full = digit == 0 ? 0 : Length(target);
+            var full = index == 0 ? 0 : Length(target);
             return Place(target, full, swap: false);
         }
 
-        var part = RawPart(digit, Length(target));
+        var part = NumberRow.Part(index, Length(target));
         if (repeat)
         {
             _filled = false;
@@ -53,16 +51,6 @@ static class Arrange
 
         _filled = false;
         return Place(target, part, swap: false);
-    }
-
-    static int RawPart(int digit, int whole)
-    {
-        var part = (int)Math.Round(digit / 9.0 * whole, MidpointRounding.AwayFromZero);
-        if (digit == 0)
-            part = Math.Max(part, Math.Min(InsetPx, whole - 1));
-        if (digit == 9)
-            part = Math.Min(part, Math.Max(whole - InsetPx, 1));
-        return Math.Clamp(part, 1, whole - 1);
     }
 
     static Outcome Place(Target target, int part, bool swap)
@@ -143,62 +131,16 @@ static class Arrange
 
     static Target? Find(List<WindowFacts> windows, nint foreground, WindowBox cursorWork)
     {
-        Target? onCursor = null;
-        foreach (var a in windows)
-        {
-            foreach (var b in windows)
-            {
-                if (a.Hwnd >= b.Hwnd)
-                    continue;
-                if (!Desktop.TryWorkArea(a.Outer, out var work))
-                    continue;
-                if (Pairing.TryPair("find", DateTimeOffset.Now, a, b, work) is not { } sample)
-                    continue;
-
-                var target = new Target(sample.Axis, (nint)sample.StartHwnd, (nint)sample.EndHwnd, work);
-                if (sample.StartHwnd == foreground || sample.EndHwnd == foreground)
-                    return target;
-                if (onCursor is null && CentersOn(a.Outer, b.Outer, cursorWork))
-                    onCursor = target;
-            }
-        }
-
-        if (onCursor is not null)
-            return onCursor;
-
-        WindowFacts? front = null;
+        var desks = new List<DeskWindow>();
         foreach (var window in windows)
         {
-            if (window.Hwnd == foreground)
-                front = window;
+            if (!Desktop.TryWorkArea(window.Outer, out var work))
+                continue;
+            desks.Add(new DeskWindow(window, work));
         }
 
-        if (front is null)
+        if (SnapChoice.Choose(desks, foreground, cursorWork) is not { } choice)
             return null;
-        if (!Desktop.TryWorkArea(front.Value.Outer, out var frontWork))
-            return null;
-
-        foreach (var other in windows)
-        {
-            if (other.Hwnd == foreground)
-                continue;
-            if (!CenterInside(frontWork, other.Outer))
-                continue;
-            return new Target(Axis.Horizontal, foreground, (nint)other.Hwnd, frontWork);
-        }
-
-        return new Target(Axis.Horizontal, foreground, 0, frontWork);
-    }
-
-    static bool CentersOn(WindowBox a, WindowBox b, WindowBox work) =>
-        CenterInside(work, a) && CenterInside(work, b);
-
-    static bool CenterInside(WindowBox work, WindowBox box)
-    {
-        if (work.Width <= 0 || box.Width <= 0)
-            return false;
-        var x = box.Left + (box.Width / 2);
-        var y = box.Top + (box.Height / 2);
-        return x >= work.Left && x < work.Right && y >= work.Top && y < work.Bottom;
+        return new Target(choice.Axis, (nint)choice.Start, (nint)choice.End, choice.Work);
     }
 }

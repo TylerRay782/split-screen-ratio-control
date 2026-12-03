@@ -7,7 +7,9 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <AssemblyName>分屏比例</AssemblyName>
+    <AssemblyName>Split-screen-ratio</AssemblyName>
+    <Product>Split-screen ratio</Product>
+    <AssemblyTitle>Split-screen ratio</AssemblyTitle>
   </PropertyGroup>
 
   <ItemGroup>

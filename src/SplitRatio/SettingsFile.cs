@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace SplitRatio;
 
@@ -15,7 +16,9 @@ sealed class Settings
     public bool Shift { get; set; }
     public bool Win { get; set; }
     public EdgeMode Key1 { get; set; } = EdgeMode.Keep;
-    public EdgeMode Key0 { get; set; } = EdgeMode.Keep;
+
+    [JsonPropertyName("Key0")]
+    public EdgeMode KeyHyphen { get; set; } = EdgeMode.Keep;
     public int DoublePressMs { get; set; } = 700;
 
     public int HotkeyModifiers()

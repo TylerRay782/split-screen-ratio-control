@@ -16,6 +16,8 @@ static class Desktop
     const int SwShowNa = 8;
     const int SwMinimize = 6;
     const int SwRestore = 9;
+    const int GwlExStyle = -20;
+    const int WsExTopmost = 0x00000008;
 
     public static void EnableDpi() => SetProcessDpiAwarenessContext((nint)(-4));
 
@@ -72,7 +74,8 @@ static class Desktop
             ToBox(windowRect),
             TryExtendedFrame(hwnd),
             ToBox(placement.rcNormalPosition),
-            placement.showCmd);
+            placement.showCmd,
+            IsTopmost(hwnd));
         return true;
     }
 
@@ -135,6 +138,8 @@ static class Desktop
     static bool IsCloaked(nint hwnd) =>
         DwmGetWindowAttributeInt(hwnd, DwmwaCloaked, out var cloaked, sizeof(int)) == 0 && cloaked != 0;
 
+    static bool IsTopmost(nint hwnd) => (GetWindowLongPtr(hwnd, GwlExStyle) & WsExTopmost) != 0;
+
     static bool TryMonitorWork(nint monitor, out WindowBox work)
     {
         var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
@@ -171,6 +176,7 @@ static class Desktop
     [DllImport("user32.dll")] static extern bool GetWindowPlacement(nint hwnd, ref WINDOWPLACEMENT placement);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(nint hwnd);
     [DllImport("user32.dll")] static extern bool IsIconic(nint hwnd);
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static extern nint GetWindowLongPtr(nint hwnd, int index);
     [DllImport("user32.dll")] static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll")] static extern bool ShowWindow(nint hwnd, int command);
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int DwmGetWindowAttributeRect(nint hwnd, int attribute, out RECT value, int size);

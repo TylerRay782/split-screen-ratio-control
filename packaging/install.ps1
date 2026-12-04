@@ -71,7 +71,7 @@ $link.Save()
 Remove-Item $oldShortcut -Force -ErrorAction SilentlyContinue
 
 $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe.FullName).FileVersion
-if (-not $version) { $version = "0.1.1" }
+if (-not $version) { $version = "0.1.2" }
 $bytes = (Get-ChildItem $dest -Recurse -File | Measure-Object Length -Sum).Sum
 $powershell = (Get-Command powershell.exe).Source
 $removeCommand = "`"$powershell`" -NoProfile -ExecutionPolicy Bypass -File `"$dest\install.ps1`" -Uninstall"

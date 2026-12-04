@@ -10,11 +10,27 @@ static class Program
     static int Main(string[] args)
     {
         Desktop.EnableDpi();
+        if (args is ["--motion-check"])
+            return SeamMotion.Check();
+        if (args is ["--release-check"])
+            return PrintRelease();
         if (args.Length == 2 && args[0] == "--apply-digit")
             return ApplyDigit(args[1]);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         Application.Run(new MainForm());
+        return 0;
+    }
+
+    static int PrintRelease()
+    {
+        AttachConsole(-1);
+        var output = Console.OpenStandardOutput();
+        Console.SetOut(new StreamWriter(output) { AutoFlush = true });
+        var local = typeof(Program).Assembly.GetName().Version ?? new Version(0, 1, 2);
+        var result = ReleaseCheck.Check(local, CancellationToken.None).GetAwaiter().GetResult();
+        Console.WriteLine("release " + result.Kind);
+        Console.WriteLine(result.Text);
         return 0;
     }
 

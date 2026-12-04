@@ -20,6 +20,7 @@ sealed class Settings
     [JsonPropertyName("Key0")]
     public EdgeMode KeyHyphen { get; set; } = EdgeMode.Keep;
     public int DoublePressMs { get; set; } = 700;
+    public int AnimationMs { get; set; } = 400;
 
     public int HotkeyModifiers()
     {

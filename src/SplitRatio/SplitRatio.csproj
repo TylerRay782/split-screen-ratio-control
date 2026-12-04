@@ -10,7 +10,7 @@
     <AssemblyName>Split-screen-ratio</AssemblyName>
     <Product>Split-screen ratio</Product>
     <AssemblyTitle>Split-screen ratio</AssemblyTitle>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <ApplicationIcon>icon.ico</ApplicationIcon>
   </PropertyGroup>
 

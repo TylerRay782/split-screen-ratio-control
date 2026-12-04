@@ -9,8 +9,8 @@ static class Desktop
     const uint MonitorDefaultToNearest = 2;
     const int DwmwaExtendedFrameBounds = 9;
     const int DwmwaCloaked = 14;
-    const int DwmwaBackdrop = 38;
     const int DwmwaDarkMode = 20;
+    const int DwmwaWindowCorner = 33;
     const uint SwpShowWindow = 0x0040;
     const uint SwpNoActivate = 0x0010;
     const int SwShowNa = 8;
@@ -111,12 +111,10 @@ static class Desktop
 
     public static void ApplyBackdrop(nint hwnd)
     {
-        var backdrop = 3;
         var dark = 1;
-        DwmSetWindowAttribute(hwnd, DwmwaBackdrop, ref backdrop, sizeof(int));
+        var corner = 2;
         DwmSetWindowAttribute(hwnd, DwmwaDarkMode, ref dark, sizeof(int));
-        var margins = new MARGINS { Left = -1, Right = -1, Top = -1, Bottom = -1 };
-        DwmExtendFrameIntoClientArea(hwnd, ref margins);
+        DwmSetWindowAttribute(hwnd, DwmwaWindowCorner, ref corner, sizeof(int));
     }
 
     static void Move(nint hwnd, WindowBox box)
@@ -182,7 +180,6 @@ static class Desktop
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int DwmGetWindowAttributeRect(nint hwnd, int attribute, out RECT value, int size);
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int DwmGetWindowAttributeInt(nint hwnd, int attribute, out int value, int size);
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
-    [DllImport("dwmapi.dll")] static extern int DwmExtendFrameIntoClientArea(nint hwnd, ref MARGINS margins);
     [DllImport("dwmapi.dll")] static extern int DwmFlush();
 
     delegate bool EnumWindowsProc(nint hwnd, nint lParam);
@@ -223,12 +220,4 @@ static class Desktop
         public RECT rcNormalPosition;
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    struct MARGINS
-    {
-        public int Left;
-        public int Right;
-        public int Top;
-        public int Bottom;
-    }
 }

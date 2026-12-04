@@ -7,7 +7,7 @@ A plugin for trackpad users to quickly adjust the split-screen ratio.
 [![GitHub stars](https://img.shields.io/github/stars/TylerRay782/split-screen-ratio-control?style=flat-square&color=555555)](https://github.com/TylerRay782/split-screen-ratio-control/stargazers)
 [![Release](https://img.shields.io/github/v/release/TylerRay782/split-screen-ratio-control?style=flat-square&color=555555&label=release)](https://github.com/TylerRay782/split-screen-ratio-control/releases/latest)
 
-[![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-555555?style=flat-square)](README.zh-CN.md) · [Download](#download)
+[中文](README.zh-CN.md) · [Download](#download)
 
 </div>
 

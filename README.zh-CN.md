@@ -2,7 +2,7 @@
 
 # Split-screen ratio
 
-一款为触控板用户设计的快捷调整分屏窗口比例的工具插件
+一款为触控板用户设计的快捷 *调整分屏窗口比例* 插件
 
 [![GitHub stars](https://img.shields.io/github/stars/TylerRay782/split-screen-ratio-control?style=flat-square&color=555555)](https://github.com/TylerRay782/split-screen-ratio-control/stargazers)
 [![Release](https://img.shields.io/github/v/release/TylerRay782/split-screen-ratio-control?style=flat-square&color=555555&label=release)](https://github.com/TylerRay782/split-screen-ratio-control/releases/latest)

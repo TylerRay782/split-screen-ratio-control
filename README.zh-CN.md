@@ -17,9 +17,9 @@
 
 当前发布是 [v0.1.2](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.2)。
 
-运行 `SplitRatio-Setup.exe`。它把程序复制到你的用户目录，在开始菜单加入 **Split-screen ratio**，并打开设置窗口。
+运行 `SplitRatio-Setup-windows.exe`。它把程序复制到你的用户目录，在开始菜单加入 **Split-screen ratio**，并打开设置窗口。
 
-也可以直接运行 `SplitRatio.exe`，不必安装。
+也可以直接运行 `SplitRatio-windows.exe`，不必安装。
 
 这两个文件没有代码签名。Windows 可能拦住下载。你可以手动允许程序运行。
 

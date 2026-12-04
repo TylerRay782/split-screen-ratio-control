@@ -2,10 +2,10 @@ $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
 $publish = Join-Path $root "artifacts\publish"
 $stage = Join-Path $root "artifacts\stage"
-$setup = Join-Path $root "artifacts\SplitRatio-Setup.exe"
-$portable = Join-Path $root "artifacts\SplitRatio.exe"
+$setup = Join-Path $root "artifacts\SplitRatio-Setup-windows.exe"
+$portable = Join-Path $root "artifacts\SplitRatio-windows.exe"
 $tempStage = Join-Path $env:TEMP "splitratio-stage"
-$tempSetup = Join-Path $env:TEMP "SplitRatio-Setup.exe"
+$tempSetup = Join-Path $env:TEMP "SplitRatio-Setup-windows.exe"
 $sed = Join-Path $env:TEMP "splitratio.sed"
 
 dotnet publish (Join-Path $root "src\SplitRatio\SplitRatio.csproj") `

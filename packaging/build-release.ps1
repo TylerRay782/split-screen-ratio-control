@@ -16,7 +16,8 @@ dotnet publish (Join-Path $root "src\SplitRatio\SplitRatio.csproj") `
 
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Copy-Item -Force (Join-Path $publish "Split-screen-ratio.exe") (Join-Path $stage "SplitRatio.exe")
-Copy-Item -Force (Join-Path $PSScriptRoot "install.ps1"), (Join-Path $PSScriptRoot "install.cmd"), (Join-Path $PSScriptRoot "icon.ico") $stage
+Copy-Item -Force (Join-Path $PSScriptRoot "install.ps1"), (Join-Path $PSScriptRoot "install.cmd") $stage
+Copy-Item -Force (Join-Path $root "src\SplitRatio\icon.ico") (Join-Path $stage "icon.ico")
 
 Remove-Item $tempStage -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item $tempSetup, $sed -Force -ErrorAction SilentlyContinue

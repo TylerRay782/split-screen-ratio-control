@@ -51,6 +51,7 @@ if ($sourceItem.PSIsContainer) {
 }
 Copy-Item -Path $PSCommandPath -Destination (Join-Path $dest "install.ps1") -Force
 $iconSrc = Join-Path $packRoot "icon.ico"
+if (-not (Test-Path $iconSrc)) { $iconSrc = Join-Path $packRoot "..\src\SplitRatio\icon.ico" }
 if (Test-Path $iconSrc) {
     Copy-Item -Path $iconSrc -Destination (Join-Path $dest "icon.ico") -Force
 }

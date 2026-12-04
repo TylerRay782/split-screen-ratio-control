@@ -7,7 +7,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/TylerRay782/split-screen-ratio-control?style=flat-square&color=555555)](https://github.com/TylerRay782/split-screen-ratio-control/stargazers)
 [![Release](https://img.shields.io/github/v/release/TylerRay782/split-screen-ratio-control?style=flat-square&color=555555&label=release)](https://github.com/TylerRay782/split-screen-ratio-control/releases/latest)
 
-[![English](https://img.shields.io/badge/English-555555?style=flat-square)](README.md) · [下载](#下载)
+[English](README.md) · [下载](#下载)
 
 </div>
 

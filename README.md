@@ -82,5 +82,4 @@ Select **Ctrl**, **Alt**, **Shift**, or **Win**. At least one modifier has to st
 - An always-on-top window stays where it is. This program does not move it.
 
 ---
-
-Source and releases live in [TylerRay782/split-screen-ratio-control](https://github.com/TylerRay782/split-screen-ratio-control). The license is MIT.
+MIT

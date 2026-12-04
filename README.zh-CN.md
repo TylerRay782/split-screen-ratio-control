@@ -82,5 +82,4 @@
 - 置顶窗口留在原地。这个程序不移动它。
 
 ---
-
-源代码和发布在 [TylerRay782/split-screen-ratio-control](https://github.com/TylerRay782/split-screen-ratio-control)。许可证是 MIT。
+MIT

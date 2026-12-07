@@ -209,6 +209,48 @@
     .doc-line.short { width: 62%; }
     .doc-line.mid { width: 84%; }
 
+    .mubu {
+      height: calc(100% - 22px);
+      display: flex;
+      flex-direction: column;
+      background: #f7f8fa;
+      color: #2b2f36;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      font-size: clamp(8px, 1.15vw, 12px);
+      line-height: 1.45;
+    }
+    .mubu-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-bottom: 1px solid #e8eaed;
+      background: #fff;
+    }
+    .mubu-doc-title { font-weight: 600; color: #1f2329; }
+    .mubu-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #34c759; margin-left: auto;
+    }
+    .mubu-tree { padding: 8px 6px 10px 4px; flex: 1; overflow: hidden; }
+    .mubu-node {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #4e5969;
+    }
+    .mubu-node.depth-0 { font-weight: 600; color: #1f2329; }
+    .mubu-node.depth-1 { padding-left: 14px; }
+    .mubu-node.depth-2 { padding-left: 28px; font-size: 0.92em; color: #86909c; }
+    .mubu-node.open { background: rgba(52, 199, 89, 0.1); color: #1f2329; }
+    .mubu-bullet {
+      width: 5px; height: 5px; border-radius: 1px;
+      background: #c9cdd4; margin-top: 0.45em; flex: 0 0 auto;
+    }
+    .mubu-node.depth-0 .mubu-bullet { background: #34c759; }
+
     .win-body:has(.bili),
     .pane-body:has(.bili) {
       padding: 0;
@@ -785,11 +827,16 @@
             <div class="win win-b" id="winB">
               <div class="win-bar"><i></i><i></i><i></i></div>
               <div class="win-body">
-                <div class="doc-title">会议纪要</div>
-                <div class="doc-line"></div>
-                <div class="doc-line mid"></div>
-                <div class="doc-line short"></div>
-                <div class="doc-line"></div>
+                <div class="mubu">
+                  <div class="mubu-bar"><span class="mubu-doc-title">学习笔记</span><span class="mubu-dot"></span></div>
+                  <div class="mubu-tree">
+                    <div class="mubu-node depth-0"><span class="mubu-bullet"></span>本章要点</div>
+                    <div class="mubu-node depth-1"><span class="mubu-bullet"></span>概念 A · 定义与例子</div>
+                    <div class="mubu-node depth-1 open"><span class="mubu-bullet"></span>概念 B · 对比表</div>
+                    <div class="mubu-node depth-2"><span class="mubu-bullet"></span>优点 / 局限</div>
+                    <div class="mubu-node depth-1"><span class="mubu-bullet"></span>课后习题 3 题</div>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="snap-overlay" id="snapOverlay">
@@ -869,7 +916,7 @@
       const caption = document.getElementById("caption");
 
       const CODE = winA.querySelector(".win-body").innerHTML;
-      const DOC = '<div class="doc-title">会议纪要</div><div class="doc-line"></div><div class="doc-line mid"></div><div class="doc-line short"></div><div class="doc-line"></div>';
+      const DOC = '<div class="mubu"><div class="mubu-bar"><span class="mubu-doc-title">学习笔记</span><span class="mubu-dot"></span></div><div class="mubu-tree"><div class="mubu-node depth-0"><span class="mubu-bullet"></span>本章要点</div><div class="mubu-node depth-1"><span class="mubu-bullet"></span>概念 A · 定义与例子</div><div class="mubu-node depth-1 open"><span class="mubu-bullet"></span>概念 B · 对比表</div><div class="mubu-node depth-2"><span class="mubu-bullet"></span>优点 / 局限</div><div class="mubu-node depth-1"><span class="mubu-bullet"></span>课后习题 3 题</div></div></div>';
       const chordBar = document.getElementById("chordBar");
 
       let audioCtx = null;

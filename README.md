@@ -31,7 +31,7 @@ The default modifier is `Ctrl+Alt`. The top row runs from `1` through `0`, then 
 
 ## Keys
 
-The table uses `Ctrl+Alt`. **数字 1** and **横线** are both **留分割线**.
+The table uses `Ctrl+Alt`. Key `1` and the hyphen both keep the divider.
 
 | Key | Divider |
 | --- | --- |
@@ -53,9 +53,9 @@ An always-on-top window is not a side of the split. Changing the ratio leaves it
 
 Press the same key again within 700 ms and the two windows swap. The divider stays.
 
-When **数字 1** is **铺满**, `Ctrl+Alt+1` makes the right window fill the work area. Press it again while that fill is on and the divider comes back.
+When key `1` is set to fill, `Ctrl+Alt+1` makes the right window fill the work area. Press it again while that fill is on and the divider comes back.
 
-When **横线** is **铺满**, `Ctrl+Alt+-` makes the left window fill the work area. Press it again while that fill is on and the divider comes back.
+When the hyphen is set to fill, `Ctrl+Alt+-` makes the left window fill the work area. Press it again while that fill is on and the divider comes back.
 
 The other keys only move the divider.
 
@@ -65,9 +65,9 @@ Open **Split-screen ratio**.
 
 Select **Ctrl**, **Alt**, **Shift**, or **Win**. At least one modifier has to stay on. The program saves the change when you change a control. The next time you open the window, the modifiers are the ones you selected.
 
-**数字 1** is the far left. **横线** is the far right. Each one can be **留分割线** or **铺满**.
+Key `1` is the far left. The hyphen is the far right. Each one can keep the divider or fill the work area.
 
-**动画毫秒** is how long the divider takes to move. The default is 400. The range is 50 to 2000.
+Animation milliseconds is how long the divider takes to move. The default is 400. The range is 50 to 2000. The settings window labels these controls in Chinese: `数字 1`, `横线`, `留分割线`, `铺满`, and `动画毫秒`.
 
 ## What it does not do
 

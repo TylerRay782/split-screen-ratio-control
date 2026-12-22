@@ -6,7 +6,6 @@ namespace SplitRatio;
 sealed class MainForm : Form
 {
     const int WmHotkey = 0x0312;
-    const int ModNorepeat = 0x4000;
     static readonly Color Ink = Color.FromArgb(32, 32, 36);
 
     readonly CheckBox _ctrl = new() { Text = "Ctrl", Checked = true, AutoSize = true, ForeColor = Color.White };
@@ -17,12 +16,20 @@ sealed class MainForm : Form
     readonly ComboBox _key0 = ModeBox();
     readonly NumericUpDown _speed = new() { Minimum = 50, Maximum = 2000, Increment = 50, Value = 400, Width = 120 };
     readonly Label[] _chords = new Label[NumberRow.LastIndex + 1];
+    readonly Label _leftChord = ClickChord();
+    readonly Label _rightChord = ClickChord();
     readonly TableLayoutPanel _layout;
     readonly Panel _host = new() { Dock = DockStyle.Fill, AutoScroll = false };
     readonly Label _release = new() { AutoSize = false, Height = 0, ForeColor = Color.White, Dock = DockStyle.Bottom };
     readonly Label _status = new() { AutoSize = false, Height = 48, ForeColor = Color.White, Dock = DockStyle.Bottom };
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 16 };
     readonly NotifyIcon _tray;
+    readonly ChordRecord _record;
+    Chord[] _ratio = [];
+    Chord _left = new();
+    Chord _right = new();
+    int _modMask = 0x0003;
+    int _recording;
     int _doublePress = 700;
     string? _releaseUrl;
     bool _ready;
@@ -39,6 +46,7 @@ sealed class MainForm : Form
         BackColor = Ink;
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 11F);
+        _record = new ChordRecord();
 
         var listHeader = new Label { Text = "快捷键列表", AutoSize = true, ForeColor = Color.White };
         _layout = new TableLayoutPanel
@@ -46,7 +54,7 @@ sealed class MainForm : Form
             Dock = DockStyle.Top,
             Padding = new Padding(24),
             ColumnCount = 2,
-            RowCount = 5 + NumberRow.LastIndex + 1,
+            RowCount = 7 + NumberRow.LastIndex + 1,
             AutoSize = false,
         };
         _layout.ColumnStyles.Clear();
@@ -78,10 +86,20 @@ sealed class MainForm : Form
                 ForeColor = Color.White,
                 AutoSize = true,
             }, 0, 5 + index);
-            var chord = new Label { ForeColor = Color.White, AutoSize = true };
+            var chord = ClickChord();
+            var id = index + 1;
+            chord.Click += (_, _) => BeginRecord(id);
             _chords[index] = chord;
             _layout.Controls.Add(chord, 1, 5 + index);
         }
+
+        var leftRow = 6 + NumberRow.LastIndex;
+        _layout.Controls.Add(new Label { Text = "左", ForeColor = Color.White, AutoSize = true }, 0, leftRow);
+        _leftChord.Click += (_, _) => BeginRecord(Hotkeys.LeftId);
+        _layout.Controls.Add(_leftChord, 1, leftRow);
+        _layout.Controls.Add(new Label { Text = "右", ForeColor = Color.White, AutoSize = true }, 0, leftRow + 1);
+        _rightChord.Click += (_, _) => BeginRecord(Hotkeys.RightId);
+        _layout.Controls.Add(_rightChord, 1, leftRow + 1);
 
         _host.Controls.Add(_layout);
         Controls.Add(_host);
@@ -108,13 +126,20 @@ sealed class MainForm : Form
         };
 
         LoadSettings(SettingsFile.Load());
-        _ctrl.CheckedChanged += (_, _) => Save();
-        _alt.CheckedChanged += (_, _) => Save();
-        _shift.CheckedChanged += (_, _) => Save();
-        _win.CheckedChanged += (_, _) => Save();
+        _ctrl.CheckedChanged += (_, _) => ChangeModifiers();
+        _alt.CheckedChanged += (_, _) => ChangeModifiers();
+        _shift.CheckedChanged += (_, _) => ChangeModifiers();
+        _win.CheckedChanged += (_, _) => ChangeModifiers();
         _key1.SelectedIndexChanged += (_, _) => Save();
         _key0.SelectedIndexChanged += (_, _) => Save();
         _speed.ValueChanged += (_, _) => Save();
+        _record.Preview += text =>
+        {
+            if (_recording != 0)
+                ChordLabel(_recording).Text = text;
+        };
+        _record.Completed += FinishRecord;
+        _record.Cancelled += CancelRecord;
         _ready = true;
         Save();
     }
@@ -145,6 +170,7 @@ sealed class MainForm : Form
     {
         if (e.CloseReason == CloseReason.UserClosing)
         {
+            CancelRecord();
             e.Cancel = true;
             Hide();
         }
@@ -152,17 +178,34 @@ sealed class MainForm : Form
         base.OnFormClosing(e);
     }
 
+    protected override void OnVisibleChanged(EventArgs e)
+    {
+        base.OnVisibleChanged(e);
+        if (!Visible && !Disposing)
+            CancelRecord();
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        if (WindowState == FormWindowState.Minimized && !Disposing)
+            CancelRecord();
+    }
+
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == WmHotkey)
+        if (m.Msg == WmHotkey && _recording == 0)
         {
-            var index = m.WParam.ToInt32() - 1;
+            var id = m.WParam.ToInt32();
             try
             {
-                var outcome = Arrange.ApplyDigit(index, ReadSettings(), animate: true);
+                var settings = ReadSettings();
+                var outcome = id is Hotkeys.LeftId or Hotkeys.RightId
+                    ? Arrange.ApplyNudge(id == Hotkeys.LeftId ? -1 : 1, settings, animate: true)
+                    : Arrange.ApplyDigit(id - 1, settings, animate: true);
                 if (Arrange.Running)
                     _timer.Start();
-                _status.Text = $"{ReadSettings().ChordText()}+{DigitText(index)}  {outcome.Detail}  {outcome.Ratio:0.00}";
+                _status.Text = $"{settings.Bind(id).Text()}  {outcome.Detail}  {outcome.Ratio:0.00}";
             }
             catch (InvalidOperationException ex)
             {
@@ -196,6 +239,7 @@ sealed class MainForm : Form
     void ExitApp()
     {
         _timer.Stop();
+        StopRecord();
         Unregister();
         _tray.Visible = false;
         Application.Exit();
@@ -228,26 +272,151 @@ sealed class MainForm : Form
         _key1.SelectedIndex = settings.Key1 == EdgeMode.Fill ? 1 : 0;
         _key0.SelectedIndex = settings.KeyHyphen == EdgeMode.Fill ? 1 : 0;
         _speed.Value = Math.Clamp(settings.AnimationMs <= 0 ? 400 : settings.AnimationMs, 50, 2000);
+        settings.EnsureBinds();
+        _ratio = settings.Ratio!.Select(chord => chord.Copy()).ToArray();
+        _left = settings.Left!.Copy();
+        _right = settings.Right!.Copy();
+        _modMask = settings.HotkeyModifiers();
         RefreshChords(settings);
     }
 
     void RefreshChords(Settings settings)
     {
-        var chord = settings.ChordText();
+        settings.EnsureBinds();
         for (var index = 0; index <= NumberRow.LastIndex; index++)
-            _chords[index].Text = chord + "+" + NumberRow.Label(index);
+            _chords[index].Text = settings.Ratio![index].Text();
+        _leftChord.Text = settings.Left!.Text();
+        _rightChord.Text = settings.Right!.Text();
     }
 
-    Settings ReadSettings() => new()
+    Settings ReadSettings()
     {
-        Ctrl = _ctrl.Checked,
-        Alt = _alt.Checked,
-        Shift = _shift.Checked,
-        Win = _win.Checked,
-        Key1 = _key1.SelectedIndex == 1 ? EdgeMode.Fill : EdgeMode.Keep,
-        KeyHyphen = _key0.SelectedIndex == 1 ? EdgeMode.Fill : EdgeMode.Keep,
-        DoublePressMs = _doublePress,
-        AnimationMs = (int)_speed.Value,
+        var settings = new Settings
+        {
+            Ctrl = _ctrl.Checked,
+            Alt = _alt.Checked,
+            Shift = _shift.Checked,
+            Win = _win.Checked,
+            Key1 = _key1.SelectedIndex == 1 ? EdgeMode.Fill : EdgeMode.Keep,
+            KeyHyphen = _key0.SelectedIndex == 1 ? EdgeMode.Fill : EdgeMode.Keep,
+            DoublePressMs = _doublePress,
+            AnimationMs = (int)_speed.Value,
+            Ratio = _ratio.Select(chord => chord.Copy()).ToArray(),
+            Left = _left.Copy(),
+            Right = _right.Copy(),
+        };
+        settings.EnsureBinds();
+        return settings;
+    }
+
+    void ChangeModifiers()
+    {
+        if (!_ready)
+            return;
+        if (_recording != 0)
+            CancelRecord();
+        var settings = ReadSettings();
+        settings.RetargetModifiers(_modMask);
+        _modMask = settings.HotkeyModifiers();
+        _ratio = settings.Ratio!.Select(chord => chord.Copy()).ToArray();
+        _left = settings.Left!.Copy();
+        _right = settings.Right!.Copy();
+        Save();
+    }
+
+    void BeginRecord(int id)
+    {
+        if (!_ready)
+            return;
+        _recording = id;
+        Unregister();
+        try
+        {
+            _record.Start();
+            ChordLabel(id).Text = "按下新组合";
+            _status.Text = "按下新的组合键，全部松开后保存。";
+        }
+        catch (InvalidOperationException ex)
+        {
+            _recording = 0;
+            Register(ReadSettings());
+            _status.Text = ex.Message;
+        }
+    }
+
+    void FinishRecord(Chord chord)
+    {
+        if (_recording == 0)
+            return;
+
+        var id = _recording;
+        var previous = ReadSettings().Bind(id).Copy();
+        StopRecord();
+        if (chord.Modifiers() == 0)
+        {
+            ChordLabel(id).Text = previous.Text();
+            Register(ReadSettings());
+            _status.Text = "至少保留一个修饰键，仍用原来的快捷键。";
+            return;
+        }
+
+        var settings = ReadSettings();
+        if (settings.FindDuplicate(id, chord) != 0)
+        {
+            RefreshChords(settings);
+            Register(settings);
+            _status.Text = "这个组合和本程序的另一个快捷键冲突，仍用原来的快捷键。";
+            return;
+        }
+
+        settings.SetBind(id, chord);
+        var failed = Hotkeys.Register(Handle, settings);
+        if (failed is null || failed.Contains(chord.Text()))
+        {
+            settings.SetBind(id, previous);
+            Register(settings);
+            RefreshChords(settings);
+            _status.Text = "这个组合没有注册成功，仍用原来的快捷键。";
+            return;
+        }
+
+        ApplyBinds(settings);
+        SettingsFile.Save(settings);
+        RefreshChords(settings);
+        _status.Text = failed.Count == 0
+            ? $"已保存 {chord.Text()}"
+            : "这些键没有注册成功：" + string.Join(" ", failed);
+    }
+
+    void CancelRecord()
+    {
+        if (_recording == 0)
+            return;
+        var settings = ReadSettings();
+        StopRecord();
+        RefreshChords(settings);
+        Register(settings);
+        _status.Text = "已取消改键。";
+    }
+
+    void StopRecord()
+    {
+        _record.Stop();
+        _recording = 0;
+    }
+
+    void ApplyBinds(Settings settings)
+    {
+        _ratio = settings.Ratio!.Select(chord => chord.Copy()).ToArray();
+        _left = settings.Left!.Copy();
+        _right = settings.Right!.Copy();
+    }
+
+    Label ChordLabel(int id) => id switch
+    {
+        Hotkeys.LeftId => _leftChord,
+        Hotkeys.RightId => _rightChord,
+        _ => _chords[id - 1],
     };
 
     void FitToContent()
@@ -284,31 +453,19 @@ sealed class MainForm : Form
 
     void Register(Settings settings)
     {
-        Unregister();
-        var mask = settings.HotkeyModifiers();
-        if (mask == 0)
+        var failed = Hotkeys.Register(Handle, settings);
+        if (failed is null)
         {
             _status.Text = "至少选择一个修饰键。";
             return;
         }
 
-        var failed = new List<string>();
-        for (var index = 0; index <= NumberRow.LastIndex; index++)
-        {
-            if (!RegisterHotKey(Handle, index + 1, mask | ModNorepeat, Vk(index)))
-                failed.Add(DigitText(index));
-        }
-
         _status.Text = failed.Count == 0
-            ? $"当前热键 {settings.ChordText()}+顶排"
+            ? $"当前热键 {settings.ChordText()}+顶排、左、右"
             : "这些键没有注册成功：" + string.Join(" ", failed);
     }
 
-    void Unregister()
-    {
-        for (var id = 1; id <= NumberRow.LastIndex + 1; id++)
-            UnregisterHotKey(Handle, id);
-    }
+    void Unregister() => Hotkeys.Unregister(Handle);
 
     static ComboBox ModeBox()
     {
@@ -318,18 +475,10 @@ sealed class MainForm : Form
         return box;
     }
 
-    static int Vk(int index) => index switch
+    static Label ClickChord() => new()
     {
-        9 => 0x30,
-        NumberRow.LastIndex => 0xBD,
-        _ => 0x31 + index,
+        ForeColor = Color.White,
+        AutoSize = true,
+        Cursor = Cursors.Hand,
     };
-
-    static string DigitText(int index) => NumberRow.Label(index);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    static extern bool RegisterHotKey(nint hwnd, int id, int modifiers, int key);
-
-    [System.Runtime.InteropServices.DllImport("user32.dll")]
-    static extern bool UnregisterHotKey(nint hwnd, int id);
 }

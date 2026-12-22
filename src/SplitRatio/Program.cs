@@ -14,6 +14,8 @@ static class Program
             return SeamMotion.Check();
         if (args is ["--release-check"])
             return PrintRelease();
+        if (args is ["--check-behavior"])
+            return CheckBehavior();
         if (args.Length == 2 && args[0] == "--apply-digit")
             return ApplyDigit(args[1]);
         Application.EnableVisualStyles();
@@ -32,6 +34,16 @@ static class Program
         Console.WriteLine("release " + result.Kind);
         Console.WriteLine(result.Text);
         return 0;
+    }
+
+    static int CheckBehavior()
+    {
+        AttachConsole(-1);
+        var output = Console.OpenStandardOutput();
+        var error = Console.OpenStandardError();
+        Console.SetOut(new StreamWriter(output) { AutoFlush = true });
+        Console.SetError(new StreamWriter(error) { AutoFlush = true });
+        return BehaviorCheck.Run();
     }
 
     static int ApplyDigit(string text)

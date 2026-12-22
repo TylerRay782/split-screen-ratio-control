@@ -12,12 +12,14 @@
 
 - 技术栈：C#、.NET 11、Windows Forms。产品项目目标框架是 `net11.0-windows`。探针项目 `SnapProbe` 目标框架是 `net11.0`。
 - 如何安装：运行 GitHub Release 里的 `SplitRatio-Setup-windows.exe`。安装到 `%LOCALAPPDATA%\SplitRatio`，开始菜单快捷方式名为 Split-screen ratio。也可直接运行便携包 `SplitRatio-windows.exe`。
-- 如何运行：启动设置窗口，或从托盘使用。默认修饰键是 `Ctrl+Alt`，再按顶排 `1` 到 `0` 和横线键。`6` 在正中。设置保存在 `%APPDATA%\SplitRatio\settings.json`。
+- 如何运行：启动设置窗口，或从托盘使用。默认修饰键是 `Ctrl+Alt`，再按顶排 `1` 到 `0` 和横线键。`6` 在正中。`Ctrl+Alt+Left` / `Ctrl+Alt+Right` 每次把分割线移动工作区的十分之一。设置窗口可改这些组合。设置保存在 `%APPDATA%\SplitRatio\settings.json`。
 - 如何测试：
   - `dotnet run --project src/SnapProbe/SnapProbe.csproj -c Release -- --check-choice`
   - `dotnet run --project src/SnapProbe/SnapProbe.csproj -c Release -- --self-test`
+  - `dotnet run --project src/SplitRatio/SplitRatio.csproj -c Release -- --check-behavior`
   - 发布后的产品可执行文件可跑 `--motion-check`
-  - 改 `NumberRow`、`SnapChoice`、`Pairing`、`Arrange.Find` 或顶排热键时，按 `.cursor/skills/verify-split-choice/SKILL.md` 执行
+  - 改 `NumberRow`、`SnapChoice`、`Pairing`、`Arrange` 或顶排热键时，按 `.cursor/skills/verify-split-choice/SKILL.md` 执行
+  - 本地已加 `.github/workflows/ci.yml`。远程 Actions 要等推送后才会跑。
 - 关键目录：
   - `src/SplitRatio/`：产品
   - `src/SnapProbe/`：比例、配对和窗口选择，以及检查程序
@@ -41,7 +43,5 @@
 ## 已知且仍有效的问题
 
 - 发布文件没有代码签名，Windows 可能拦住下载。
-- 快捷键改键（完整和弦录制）此前被定为最后单独做，当前设置窗口只能选修饰键，不能改顶排键本身。
-- 仓库没有 CI。GitHub 默认分支名仍是 `cursor/snap-ratio-probe`，仓库描述仍写探针。
-- 英文 README 的键位表仍夹着中文「数字 1」「横线」「留分割线」。
-- `.cursor/skills/verify-split-choice/SKILL.md` 写明：热键注册、700 ms 再按、铺满还原、竖向分屏，不在 `--check-choice` 覆盖范围内。
+- GitHub 默认分支名仍是 `cursor/snap-ratio-probe`。
+- `--check-behavior` 已覆盖热键注册、700 ms 再按、铺满还原、竖向配对、改键持久化和左右移动。竖向实机改比例、动画路径和真人按键仍未覆盖。

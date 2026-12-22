@@ -29,6 +29,8 @@ Press `Win+Left` on one window and `Win+Right` on the other. Hold the modifier, 
 
 The default modifier is `Ctrl+Alt`. The top row runs from `1` through `0`, then the hyphen key to the right of `0`. `6` is the center. On a work area 2880 px wide, the left side is 1440 px.
 
+`Ctrl+Alt+Left` moves the divider one tenth of the work area to the left. `Ctrl+Alt+Right` moves it one tenth to the right. Both sides stay visible. Holding the key does not accelerate.
+
 ## Keys
 
 The table uses `Ctrl+Alt`. Key `1` and the hyphen both keep the divider.
@@ -46,6 +48,8 @@ The table uses `Ctrl+Alt`. Key `1` and the hyphen both keep the divider.
 | `9` | Eight tenths of the work area from the left. |
 | `0` | Nine tenths of the work area from the left. |
 | `-` | Far right, with a gap. |
+| `Left` | One tenth of the work area to the left. |
+| `Right` | One tenth of the work area to the right. |
 
 An always-on-top window is not a side of the split. Changing the ratio leaves it where it is.
 
@@ -65,9 +69,11 @@ Open **Split-screen ratio**.
 
 Select **Ctrl**, **Alt**, **Shift**, or **Win**. At least one modifier has to stay on. The program saves the change when you change a control. The next time you open the window, the modifiers are the ones you selected.
 
+The shortcut list shows the chord for each of the 11 ratio keys, plus **左** and **右**. Click a chord, press the new combination, and release every key. The program saves only after the keys are released. While it is recording, that keypress does not move the divider. The new chord still needs at least one modifier. If the new chord cannot be registered, the previous chord stays and the window shows the conflict. Rebound chords are stored in `%APPDATA%\SplitRatio\settings.json`. An older settings file without those fields keeps the default chords.
+
 Key `1` is the far left. The hyphen is the far right. Each one can keep the divider or fill the work area.
 
-Animation milliseconds is how long the divider takes to move. The default is 400. The range is 50 to 2000. The settings window labels these controls in Chinese: `数字 1`, `横线`, `留分割线`, `铺满`, and `动画毫秒`.
+Animation milliseconds is how long the divider takes to move. The default is 400. The range is 50 to 2000. The settings window labels these controls in Chinese: `数字 1`, `横线`, `留分割线`, `铺满`, `动画毫秒`, `左`, and `右`.
 
 ## What it does not do
 

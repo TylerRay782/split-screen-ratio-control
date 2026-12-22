@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+      - name: Check choice
+        run: dotnet run --project src/SnapProbe/SnapProbe.csproj -c Release -- --check-choice
+      - name: Self-test
+        run: dotnet run --project src/SnapProbe/SnapProbe.csproj -c Release -- --self-test
+      - name: Check behavior
+        run: dotnet run --project src/SplitRatio/SplitRatio.csproj -c Release -- --check-behavior
+      - name: Build SplitRatio Release
+        run: dotnet build src/SplitRatio/SplitRatio.csproj -c Release

@@ -8,6 +8,7 @@ static class Arrange
     static long _lastTick;
     static bool _filled;
     static int _savedPart = -1;
+    static Target? _filledPair;
     static bool _running;
     static long _started;
     static int _duration = 400;
@@ -30,23 +31,29 @@ static class Arrange
         _lastTick = now;
         _lastDigit = index;
 
+        var edge = index == 0 ? settings.Key1 : index == NumberRow.LastIndex ? settings.KeyHyphen : EdgeMode.Keep;
+        if (edge == EdgeMode.Fill && (index == 0 || index == NumberRow.LastIndex)
+            && repeat && _filled && _savedPart >= 0)
+        {
+            var saved = _filledPair;
+            _filled = false;
+            _filledPair = null;
+            if (saved is not { } filled || !PairPresent(filled))
+                throw new InvalidOperationException("没有找到可以分屏的窗口。");
+            return Finish(filled, _savedPart, swap: false, animate, settings);
+        }
+
         var windows = Desktop.TopLevel().Where(Pairing.IsCandidate).ToList();
         var foreground = Desktop.Foreground();
         Desktop.TryWorkAreaAtCursor(out var cursorWork);
         var target = Find(windows, foreground, cursorWork)
             ?? throw new InvalidOperationException("没有找到可以分屏的窗口。");
 
-        var edge = index == 0 ? settings.Key1 : index == NumberRow.LastIndex ? settings.KeyHyphen : EdgeMode.Keep;
         if (edge == EdgeMode.Fill && (index == 0 || index == NumberRow.LastIndex))
         {
-            if (repeat && _filled && _savedPart >= 0)
-            {
-                _filled = false;
-                return Finish(target, _savedPart, swap: false, animate, settings);
-            }
-
             _savedPart = CurrentPart(target);
             _filled = true;
+            _filledPair = target;
             var full = index == 0 ? 0 : Length(target);
             return Finish(target, full, swap: false, animate, settings);
         }
@@ -55,10 +62,34 @@ static class Arrange
         if (repeat)
         {
             _filled = false;
+            _filledPair = null;
             return Finish(new Target(target.Axis, target.End, target.Start, target.Work), part, swap: false, animate, settings);
         }
 
         _filled = false;
+        _filledPair = null;
+        return Finish(target, part, swap: false, animate, settings);
+    }
+
+    public static Outcome ApplyNudge(int direction, Settings settings, bool animate = false)
+    {
+        if (direction is not (-1 or 1))
+            throw new InvalidOperationException("左右移动只能把分割线移近或移远十分之一。");
+
+        var windows = Desktop.TopLevel().Where(Pairing.IsCandidate).ToList();
+        var foreground = Desktop.Foreground();
+        Desktop.TryWorkAreaAtCursor(out var cursorWork);
+        var target = Find(windows, foreground, cursorWork)
+            ?? throw new InvalidOperationException("没有找到可以分屏的窗口。");
+
+        var whole = Length(target);
+        var step = Math.Max(1, (int)Math.Round(whole / 10.0, MidpointRounding.AwayFromZero));
+        var min = NumberRow.Part(0, whole);
+        var max = NumberRow.Part(NumberRow.LastIndex, whole);
+        var part = Math.Clamp(CurrentPart(target) + (direction * step), min, max);
+        _filled = false;
+        _filledPair = null;
+        _lastDigit = -1;
         return Finish(target, part, swap: false, animate, settings);
     }
 
@@ -144,6 +175,17 @@ static class Arrange
 
     static int Length(Target target) =>
         target.Axis == Axis.Horizontal ? target.Work.Width : target.Work.Height;
+
+    static bool PairPresent(Target target)
+    {
+        if (target.Start == 0 && target.End == 0)
+            return false;
+        if (target.Start != 0 && !Desktop.TryRead(target.Start, out _))
+            return false;
+        if (target.End != 0 && !Desktop.TryRead(target.End, out _))
+            return false;
+        return true;
+    }
 
     readonly record struct Target(Axis Axis, nint Start, nint End, WindowBox Work);
 

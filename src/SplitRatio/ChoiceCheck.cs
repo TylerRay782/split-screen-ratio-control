@@ -1,4 +1,4 @@
-namespace SnapProbe;
+namespace SplitRatio;
 
 static class ChoiceCheck
 {
@@ -126,14 +126,17 @@ static class ChoiceCheck
         nint pin = 0;
         try
         {
-            var work = Win32.PrimaryWorkArea();
-            (left, right) = Win32.CreatePair();
-            if (!Ratio.TryFromParts(1, 2, out var half))
-                throw new InvalidOperationException("无法表示一半");
-            Win32.PlaceHorizontal(left, right, work, half);
+            (left, right) = CheckWindows.CreatePair();
+            if (!Desktop.TryRead(left, out var seed) || !Desktop.TryWorkArea(seed.Outer, out var work))
+            {
+                Fail(failures, "live pair has no work area");
+                return;
+            }
+
+            CheckWindows.PlaceHorizontal(left, right, work, 0.5);
             var pinBox = new WindowBox(work.Left + 80, work.Top + 80, work.Left + 280, work.Top + 200);
-            pin = Win32.CreateTopmostPopup(pinBox);
-            if (!Win32.TryRead(pin, out var before) || !before.Topmost)
+            pin = CheckWindows.CreateTopmostPopup(pinBox);
+            if (!Desktop.TryRead(pin, out var before) || !before.Topmost)
             {
                 Fail(failures, "live window was not read as topmost");
                 return;
@@ -142,7 +145,7 @@ static class ChoiceCheck
             var desks = new List<DeskWindow>();
             foreach (var hwnd in new[] { pin, left, right })
             {
-                if (!Win32.TryRead(hwnd, out var facts) || !Win32.TryWorkArea(facts.Outer, out var area))
+                if (!Desktop.TryRead(hwnd, out var facts) || !Desktop.TryWorkArea(facts.Outer, out var area))
                     continue;
                 desks.Add(new DeskWindow(facts, area));
             }
@@ -153,7 +156,7 @@ static class ChoiceCheck
                 return;
             }
 
-            if (!Win32.TryRead(pin, out var after) || after.Outer != before.Outer)
+            if (!Desktop.TryRead(pin, out var after) || after.Outer != before.Outer)
                 Fail(failures, $"live topmost window moved from {Box(before.Outer)} to {Box(after.Outer)}");
             else
                 Console.WriteLine($"live topmost stayed {Box(before.Outer)}");
@@ -164,16 +167,16 @@ static class ChoiceCheck
         }
         finally
         {
-            Win32.Destroy(pin);
-            Win32.Destroy(left);
-            Win32.Destroy(right);
+            CheckWindows.Destroy(pin);
+            CheckWindows.Destroy(left);
+            CheckWindows.Destroy(right);
         }
     }
 
     static string Box(WindowBox box) => $"{box.Left},{box.Top},{box.Right},{box.Bottom}";
 
     static WindowFacts Window(long hwnd, bool topmost, WindowBox box) =>
-        new(hwnd, true, false, box, box, box, 1, topmost);
+        new(hwnd, true, false, box, box, topmost);
 
     static bool MarkedTopmost(List<DeskWindow> desks, long hwnd)
     {

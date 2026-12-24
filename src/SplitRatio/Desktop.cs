@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using SnapProbe;
 
 namespace SplitRatio;
 
@@ -9,13 +8,9 @@ static class Desktop
     const uint MonitorDefaultToNearest = 2;
     const int DwmwaExtendedFrameBounds = 9;
     const int DwmwaCloaked = 14;
-    const int DwmwaDarkMode = 20;
-    const int DwmwaWindowCorner = 33;
     const uint SwpShowWindow = 0x0040;
     const uint SwpNoActivate = 0x0010;
     const int SwShowNa = 8;
-    const int SwMinimize = 6;
-    const int SwRestore = 9;
     const int GwlExStyle = -20;
     const int WsExTopmost = 0x00000008;
 
@@ -63,18 +58,12 @@ static class Desktop
         if (!GetWindowRect(hwnd, out var windowRect))
             return false;
 
-        var placement = new WINDOWPLACEMENT { length = Marshal.SizeOf<WINDOWPLACEMENT>() };
-        if (!GetWindowPlacement(hwnd, ref placement))
-            return false;
-
         facts = new WindowFacts(
             hwnd,
             IsWindowVisible(hwnd) && !IsCloaked(hwnd),
             IsIconic(hwnd),
             ToBox(windowRect),
             TryExtendedFrame(hwnd),
-            ToBox(placement.rcNormalPosition),
-            placement.showCmd,
             IsTopmost(hwnd));
         return true;
     }
@@ -103,18 +92,6 @@ static class Desktop
 
             Move(hwnd, next);
         }
-    }
-
-    public static void Minimize(nint hwnd) => ShowWindow(hwnd, SwMinimize);
-
-    public static void Restore(nint hwnd) => ShowWindow(hwnd, SwRestore);
-
-    public static void ApplyBackdrop(nint hwnd)
-    {
-        var dark = 1;
-        var corner = 2;
-        DwmSetWindowAttribute(hwnd, DwmwaDarkMode, ref dark, sizeof(int));
-        DwmSetWindowAttribute(hwnd, DwmwaWindowCorner, ref corner, sizeof(int));
     }
 
     static void Move(nint hwnd, WindowBox box)
@@ -171,7 +148,6 @@ static class Desktop
     [DllImport("user32.dll")] static extern bool IsWindow(nint hwnd);
     [DllImport("user32.dll")] static extern nint GetAncestor(nint hwnd, uint flags);
     [DllImport("user32.dll")] static extern bool GetWindowRect(nint hwnd, out RECT rect);
-    [DllImport("user32.dll")] static extern bool GetWindowPlacement(nint hwnd, ref WINDOWPLACEMENT placement);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(nint hwnd);
     [DllImport("user32.dll")] static extern bool IsIconic(nint hwnd);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] static extern nint GetWindowLongPtr(nint hwnd, int index);
@@ -179,7 +155,6 @@ static class Desktop
     [DllImport("user32.dll")] static extern bool ShowWindow(nint hwnd, int command);
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int DwmGetWindowAttributeRect(nint hwnd, int attribute, out RECT value, int size);
     [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int DwmGetWindowAttributeInt(nint hwnd, int attribute, out int value, int size);
-    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
     [DllImport("dwmapi.dll")] static extern int DwmFlush();
 
     delegate bool EnumWindowsProc(nint hwnd, nint lParam);
@@ -208,16 +183,4 @@ static class Desktop
         public RECT rcWork;
         public uint dwFlags;
     }
-
-    [StructLayout(LayoutKind.Sequential)]
-    struct WINDOWPLACEMENT
-    {
-        public int length;
-        public int flags;
-        public int showCmd;
-        public POINT ptMinPosition;
-        public POINT ptMaxPosition;
-        public RECT rcNormalPosition;
-    }
-
 }

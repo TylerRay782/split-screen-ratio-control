@@ -13,9 +13,9 @@ jobs:
         with:
           dotnet-version: '11.0.x'
       - name: Check choice
-        run: dotnet run --project src/SnapProbe/SnapProbe.csproj -c Release -- --check-choice
+        run: dotnet run --project src/SplitRatio/SplitRatio.csproj -c Release -- --check-choice
       - name: Self-test
-        run: dotnet run --project src/SnapProbe/SnapProbe.csproj -c Release -- --self-test
+        run: dotnet run --project src/SplitRatio/SplitRatio.csproj -c Release -- --self-test
       - name: Check behavior
         run: dotnet run --project src/SplitRatio/SplitRatio.csproj -c Release -- --check-behavior
       - name: Build SplitRatio Release

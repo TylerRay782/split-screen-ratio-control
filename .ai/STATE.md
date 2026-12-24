@@ -2,19 +2,24 @@
 
 新会话先读本文件，再按需查看代码。本文件与代码冲突时，以当前代码和运行结果为准。
 
-- 当前目标：五项后续工作已完成。主管验收后提交并推送。
+- 当前目标：用户已要求提交并推送当前最新版本。本次提交包含任务 6 到任务 9。
 - 进行中的任务编号：无
 - 已完成：
-  - 任务 1：提交 `17aa740`。GitHub 描述已更新。
-  - 任务 2：新增 `.github/workflows/ci.yml`。
-  - 任务 3 / 3b：新增 `--check-behavior`。铺满还原缺陷已修。
-  - 任务 4 / 4b / 4c：可改键。默认左右键每次移动分割线十分之一。录制中关窗、隐藏、最小化都会停钩子并恢复热键。
-  - 任务 5：代码签名只说明，未采购、未签名、未发布。
-  - 主管复跑：`--check-choice`、`--self-test`、`--check-behavior` 均通过。
-- 未完成：无开发任务。远程 CI、安装包、真人完整点设置窗口仍待推送后或实机确认。
-- 下一步：无。若要发新版本，先征求用户同意。
-- 相关文件：`src/SplitRatio/`、`README.md`、`README.zh-CN.md`、`.github/workflows/ci.yml`、`.cursor/skills/verify-split-choice/SKILL.md`
+  - 任务 6：产品改为无设置窗口的后台热键程序。固定 `Ctrl+Alt`。检查并入 `src/SplitRatio/`。删除 SnapProbe、`shelved/`、`docs/`。
+  - 任务 6b：热键注册失败时提示用户。托盘退出时释放图标和菜单。
+  - 任务 8：写下 `EXECUTION.md`。
+  - 任务 9：单实例；热键失败和找不到窗口改为托盘通知；托盘菜单增加「用法」；本地版本改为 0.1.3；README 写明对外仍是 v0.1.2。
+  - 主管复跑：Release 构建、`--check-choice`、`--self-test`、`--check-behavior` 均通过。第二次启动时第二进程退出，第一进程仍在，没有出现标题为 `Split-screen ratio` 的对话框。
+- 未完成：未发新版本。用户尚未完成真实使用测试。
+- 下一步：用户按真实使用路径测试。发新版本必须先征求同意。
+- 相关文件：`src/SplitRatio/`、`EXECUTION.md`、`README.md`、`README.zh-CN.md`、`.github/workflows/ci.yml`、`.cursor/skills/verify-split-choice/SKILL.md`
+- 关键决定：
+  - 核心功能：`Ctrl+Alt` 加顶排键移动分割线。`6` 在正中。不移动置顶窗口。
+  - 保留托盘。菜单为「用法」「退出」。
+  - 反馈按苹果 HIG：成功保持安静；失败和冲突用托盘通知，不用对话框。
 - 工程师版本：v0
 - 阻塞与风险：
+  - 对外发布的 v0.1.2 仍是带设置窗口的旧行为。
+  - 本机已安装的仍是 2026-12-04 的旧版 `SplitRatio.exe`。
   - 代码签名、对外发布必须先征求用户同意。
-- 待用户确认：无
+- 待用户确认：真实使用测试结果；是否发新版本。

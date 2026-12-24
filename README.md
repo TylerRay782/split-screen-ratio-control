@@ -15,9 +15,11 @@ A plugin for trackpad users to quickly adjust the split-screen ratio.
 
 ## Download
 
-The current release is [v0.1.2](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.2).
+The public release is still [v0.1.2](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.2). That build has a settings window.
 
-Run `SplitRatio-Setup-windows.exe`. It copies the program into your user folder, adds **Split-screen ratio** to the Start menu, and opens the settings window.
+The usage below describes the current workspace: a background hotkey app with no settings window. That behavior has not been published as a new version. The v0.1.2 download is not that current usage.
+
+Run `SplitRatio-Setup-windows.exe`. It copies the program into your user folder, adds **Split-screen ratio** to the Start menu, and starts the background app.
 
 Or run `SplitRatio-windows.exe` and skip the installer.
 
@@ -25,15 +27,15 @@ Windows may block the download because those files are not code-signed. You can 
 
 ## How to use
 
-Press `Win+Left` on one window and `Win+Right` on the other. Hold the modifier, then press one key on the top row.
+Press `Win+Left` on one window and `Win+Right` on the other. Hold `Ctrl+Alt`, then press one key on the top row.
 
-The default modifier is `Ctrl+Alt`. The top row runs from `1` through `0`, then the hyphen key to the right of `0`. `6` is the center. On a work area 2880 px wide, the left side is 1440 px.
+The same keys also work after you snap one window to the top and the other to the bottom.
 
-`Ctrl+Alt+Left` moves the divider one tenth of the work area to the left. `Ctrl+Alt+Right` moves it one tenth to the right. Both sides stay visible. Holding the key does not accelerate.
+The top row runs from `1` through `0`, then the hyphen key to the right of `0`. `6` is the center. On a work area 2880 px wide, the left side is 1440 px.
+
+The program stays in the tray. Starting it again does not open a second copy. If no window can be adjusted, a tray notice appears. The tray menu has two items: `用法` and `退出`.
 
 ## Keys
-
-The table uses `Ctrl+Alt`. Key `1` and the hyphen both keep the divider.
 
 | Key | Divider |
 | --- | --- |
@@ -48,32 +50,8 @@ The table uses `Ctrl+Alt`. Key `1` and the hyphen both keep the divider.
 | `9` | Eight tenths of the work area from the left. |
 | `0` | Nine tenths of the work area from the left. |
 | `-` | Far right, with a gap. |
-| `Left` | One tenth of the work area to the left. |
-| `Right` | One tenth of the work area to the right. |
 
 An always-on-top window is not a side of the split. Changing the ratio leaves it where it is.
-
-## Press again
-
-Press the same key again within 700 ms and the two windows swap. The divider stays.
-
-When key `1` is set to fill, `Ctrl+Alt+1` makes the right window fill the work area. Press it again while that fill is on and the divider comes back.
-
-When the hyphen is set to fill, `Ctrl+Alt+-` makes the left window fill the work area. Press it again while that fill is on and the divider comes back.
-
-The other keys only move the divider.
-
-## Settings
-
-Open **Split-screen ratio**.
-
-Select **Ctrl**, **Alt**, **Shift**, or **Win**. At least one modifier has to stay on. The program saves the change when you change a control. The next time you open the window, the modifiers are the ones you selected.
-
-The shortcut list shows the chord for each of the 11 ratio keys, plus **左** and **右**. Click a chord, press the new combination, and release every key. The program saves only after the keys are released. While it is recording, that keypress does not move the divider. The new chord still needs at least one modifier. If the new chord cannot be registered, the previous chord stays and the window shows the conflict. Rebound chords are stored in `%APPDATA%\SplitRatio\settings.json`. An older settings file without those fields keeps the default chords.
-
-Key `1` is the far left. The hyphen is the far right. Each one can keep the divider or fill the work area.
-
-Animation milliseconds is how long the divider takes to move. The default is 400. The range is 50 to 2000. The settings window labels these controls in Chinese: `数字 1`, `横线`, `留分割线`, `铺满`, `动画毫秒`, `左`, and `右`.
 
 ## What it does not do
 

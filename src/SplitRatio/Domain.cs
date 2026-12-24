@@ -1,4 +1,4 @@
-namespace SnapProbe;
+namespace SplitRatio;
 
 enum Axis
 {
@@ -21,18 +21,6 @@ readonly record struct Ratio
         ratio = new Ratio((double)part / whole);
         return true;
     }
-
-    public int Scale(int whole)
-    {
-        if (whole <= 0)
-            throw new ArgumentOutOfRangeException(nameof(whole));
-
-        return (int)Math.Round(Value * whole, MidpointRounding.AwayFromZero);
-    }
-
-    public bool GreaterThan(Ratio other) => Value > other.Value;
-
-    public bool LessThan(Ratio other) => Value < other.Value;
 }
 
 readonly record struct WindowBox(int Left, int Top, int Right, int Bottom)
@@ -48,29 +36,12 @@ readonly record struct WindowFacts(
     bool Minimized,
     WindowBox GetWindowRect,
     WindowBox? DWMWA_EXTENDED_FRAME_BOUNDS,
-    WindowBox RcNormalPosition,
-    int ShowCmd,
     bool Topmost)
 {
     public WindowBox Outer => DWMWA_EXTENDED_FRAME_BOUNDS ?? GetWindowRect;
 }
 
-readonly record struct ProbeSample(
-    string Event,
-    DateTimeOffset Time,
-    Axis Axis,
-    long StartHwnd,
-    long EndHwnd,
-    WindowBox StartGetWindowRect,
-    WindowBox EndGetWindowRect,
-    WindowBox? StartDWMWA_EXTENDED_FRAME_BOUNDS,
-    WindowBox? EndDWMWA_EXTENDED_FRAME_BOUNDS,
-    WindowBox StartRcNormalPosition,
-    WindowBox EndRcNormalPosition,
-    int StartShowCmd,
-    int EndShowCmd,
-    WindowBox WorkArea,
-    Ratio Ratio);
+readonly record struct SnapPair(Axis Axis, long StartHwnd, long EndHwnd, Ratio Ratio);
 
 static class Pairing
 {
@@ -79,12 +50,7 @@ static class Pairing
     public static bool IsCandidate(WindowFacts window) =>
         window.Hwnd != 0 && window.Visible && !window.Minimized && !window.Topmost;
 
-    public static ProbeSample? TryPair(
-        string eventName,
-        DateTimeOffset time,
-        WindowFacts a,
-        WindowFacts b,
-        WindowBox workArea)
+    public static SnapPair? TryPair(WindowFacts a, WindowFacts b, WindowBox workArea)
     {
         if (a.Hwnd == b.Hwnd || !IsCandidate(a) || !IsCandidate(b))
             return null;
@@ -109,24 +75,7 @@ static class Pairing
         if (!Ratio.TryFromParts(part, whole, out var ratio))
             return null;
 
-        var start = hit.Start;
-        var end = hit.End;
-        return new ProbeSample(
-            eventName,
-            time,
-            hit.Axis,
-            start.Hwnd,
-            end.Hwnd,
-            start.GetWindowRect,
-            end.GetWindowRect,
-            start.DWMWA_EXTENDED_FRAME_BOUNDS,
-            end.DWMWA_EXTENDED_FRAME_BOUNDS,
-            start.RcNormalPosition,
-            end.RcNormalPosition,
-            start.ShowCmd,
-            end.ShowCmd,
-            workArea,
-            ratio);
+        return new SnapPair(hit.Axis, hit.Start.Hwnd, hit.End.Hwnd, ratio);
     }
 
     readonly record struct AxisHit(Axis Axis, WindowFacts Start, WindowFacts End, WindowBox StartBox);
@@ -211,15 +160,7 @@ static class NumberRow
             part = Math.Min(part, Math.Max(whole - InsetPx, 1));
         return Math.Clamp(part, 1, whole - 1);
     }
-
-    public static string Label(int index) => index switch
-    {
-        9 => "0",
-        LastIndex => "-",
-        _ => (index + 1).ToString(),
-    };
 }
-
 
 static class SnapChoice
 {
@@ -236,11 +177,11 @@ static class SnapChoice
             {
                 if (!Pairing.IsCandidate(b.Facts) || a.Facts.Hwnd >= b.Facts.Hwnd)
                     continue;
-                if (Pairing.TryPair("find", DateTimeOffset.Now, a.Facts, b.Facts, a.Work) is not { } sample)
+                if (Pairing.TryPair(a.Facts, b.Facts, a.Work) is not { } pair)
                     continue;
 
-                var choice = new Choice(sample.Axis, sample.StartHwnd, sample.EndHwnd, a.Work);
-                if (sample.StartHwnd == foreground || sample.EndHwnd == foreground)
+                var choice = new Choice(pair.Axis, pair.StartHwnd, pair.EndHwnd, a.Work);
+                if (pair.StartHwnd == foreground || pair.EndHwnd == foreground)
                     return choice;
                 if (onCursor is null && CentersOn(a.Facts.Outer, b.Facts.Outer, cursorWork))
                     onCursor = choice;

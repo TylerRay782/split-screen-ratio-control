@@ -10,12 +10,11 @@
     <AssemblyName>Split-screen-ratio</AssemblyName>
     <Product>Split-screen ratio</Product>
     <AssemblyTitle>Split-screen ratio</AssemblyTitle>
-    <Version>0.1.2</Version>
+    <Version>0.1.3</Version>
     <ApplicationIcon>icon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Include="..\SnapProbe\Domain.cs" Link="Domain.cs" />
     <Content Include="icon.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

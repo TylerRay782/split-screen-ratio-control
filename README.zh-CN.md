@@ -15,9 +15,7 @@
 
 ## 下载
 
-对外发布仍是 [v0.1.2](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.2)。那一版带设置窗口。
-
-下面的用法写的是当前工作区：无设置窗口的后台热键程序。这套行为尚未作为新版本发布。下载 v0.1.2 得到的不是这套当前用法。
+当前发布是 [v0.1.3](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.3)。
 
 运行 `SplitRatio-Setup-windows.exe`。它把程序复制到你的用户目录，在开始菜单加入 **Split-screen ratio**，并启动后台程序。
 

@@ -15,9 +15,7 @@ A plugin for trackpad users to quickly adjust the split-screen ratio.
 
 ## Download
 
-The public release is still [v0.1.2](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.2). That build has a settings window.
-
-The usage below describes the current workspace: a background hotkey app with no settings window. That behavior has not been published as a new version. The v0.1.2 download is not that current usage.
+The current release is [v0.1.3](https://github.com/TylerRay782/split-screen-ratio-control/releases/tag/v0.1.3).
 
 Run `SplitRatio-Setup-windows.exe`. It copies the program into your user folder, adds **Split-screen ratio** to the Start menu, and starts the background app.
 
